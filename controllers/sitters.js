@@ -1,48 +1,54 @@
-const sitters = [
-  {
-    id: 1,
-    name: "Omer levi",
-    city: "Tel Aviv",
-    hourlyRate: 75,
-    rating: 4.9,
-    experienceYears: 5
-  },
-  {
-    id: 2,
-    name: "Shira Cohen",
-    city: "Hadera",
-    hourlyRate: 70,
-    rating: 4.8,
-    experienceYears: 4
-  },
-  {
-    id: 3,
-    name: "Nehama Raz",
-    city: "Kfar Saba",
-    hourlyRate: 65,
-    rating: 4.7,
-    experienceYears: 2
+const Sitter = require('../models/sitters');
+
+exports.getSitters = async (req, res) => {
+  try {
+    const sitters = await Sitter.getAll();
+    res.status(200).json(sitters);
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
   }
-];
-
-
-exports.getSitters = (req, res) => {
-  res.json(sitters);
 };
 
-exports.getAffordableSitters = (req, res) => {
-  const affordable = sitters.filter(sitter => sitter.hourlyRate <= 70);
-  res.json(affordable);
+exports.getAffordableSitters = async (req, res) => {
+  try {
+    const sitters = await Sitter.getAffordable();
+    res.status(200).json(sitters);
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
+  }
 };
 
-exports.createSitter = (req, res) => {
-  res.json(sitters);
-};
+exports.createSitter = async (req, res) => {
+  try {
+    const { name, city, hourlyRate, rating, experienceYears } = req.body || {};
 
-exports.updateSitter = (req, res) => {
-  res.json(sitters);
-};
+    if (
+      typeof name !== 'string' || !name.trim() ||
+      typeof city !== 'string' || !city.trim() ||
+      typeof hourlyRate !== 'number' || !Number.isFinite(hourlyRate) || hourlyRate <= 0 ||
+      typeof rating !== 'number' || !Number.isFinite(rating) || rating < 0 || rating > 5 ||
+      typeof experienceYears !== 'number' || !Number.isFinite(experienceYears) || experienceYears < 0
+    ) {
+      return res.status(400).json({ message: 'Invalid sitter input data' });
+    }
 
-exports.deleteSitter = (req, res) => {
-  res.json(sitters);
+    const sitter = new Sitter(
+      name.trim(),
+      city.trim(),
+      hourlyRate,
+      rating,
+      experienceYears
+    );
+    const insertedId = await sitter.save();
+
+    res.status(201).json({
+      message: 'Sitter saved successfully',
+      insertedId
+    });
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
+  }
 };

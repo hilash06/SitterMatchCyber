@@ -1,47 +1,52 @@
-const parents = [
-  {
-    id: 101,
-    name: "Maayan Muctar",
-    city: "Tel Aviv",
-    childrenCount: 2,
-    childrenAges: [4, 7]
-  },
-  {
-    id: 102,
-    name: "Daniel Katz",
-    city: "Ramat Gan",
-    childrenCount: 1,
-    childrenAges: [3]
-  },
-  {
-    id: 103,
-    name: "Roni Levi",
-    city: "Givatayim ",
-    childrenCount: 2,
-    childrenAges: [6, 9]
+const Parent = require('../models/parents');
+
+exports.getParents = async (req, res) => {
+  try {
+    const parents = await Parent.getAll();
+    res.status(200).json(parents);
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
   }
-];
-
-exports.getParents = (req, res) => {
-  res.json(parents);
 };
 
-exports.getParentsWithToddlers = (req, res) => {
-  const parentsWithToddlers = parents.filter(parent =>
-    parent.childrenAges.some(age => age < 5)
-  );
-
-  res.json(parentsWithToddlers);
+exports.getParentsWithToddlers = async (req, res) => {
+  try {
+    const parents = await Parent.getWithToddlers();
+    res.status(200).json(parents);
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
+  }
 };
 
-exports.createParent = (req, res) => {
-  res.json(parents);
-};
+exports.createParent = async (req, res) => {
+  try {
+    const { name, city, childrenCount, youngestChildAge } = req.body || {};
 
-exports.updateParent = (req, res) => {
-  res.json(parents);
-};
+    if (
+      typeof name !== 'string' || !name.trim() ||
+      typeof city !== 'string' || !city.trim() ||
+      typeof childrenCount !== 'number' || !Number.isFinite(childrenCount) || childrenCount <= 0 ||
+      typeof youngestChildAge !== 'number' || !Number.isFinite(youngestChildAge) || youngestChildAge < 0
+    ) {
+      return res.status(400).json({ message: 'Invalid parent input data' });
+    }
 
-exports.deleteParent = (req, res) => {
-  res.json(parents);
+    const parent = new Parent(
+      name.trim(),
+      city.trim(),
+      childrenCount,
+      youngestChildAge
+    );
+    const insertedId = await parent.save();
+
+    res.status(201).json({
+      message: 'Parent saved successfully',
+      insertedId
+    });
+  } catch (error) {
+    console.error('Database error:', error);
+    res.status(500).json({ message: 'Database error' });
+  }
 };

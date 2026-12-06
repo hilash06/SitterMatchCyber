@@ -1,18 +1,14 @@
 const express = require('express');
-const app = express();
-
 const sittersRoutes = require('./routes/sitters');
 const parentsRoutes = require('./routes/parents');
+
+const app = express();
+
+app.use(express.json());
 
 app.use('/api/sitters', sittersRoutes);
 app.use('/api/parents', parentsRoutes);
 
-app.get('/', (req, res) => {
-  res.json({ message: 'Welcome to SitterMatch API' });
+app.listen(3000, () => {
+  console.log('Server is running on port 3000');
 });
-
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
-});
-
-app.listen(3000);

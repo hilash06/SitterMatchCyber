@@ -1,11 +1,9 @@
 const express = require('express');
+const controller = require('../controllers/sitters');
 const router = express.Router();
-const sittersController = require('../controllers/sitters');
 
-router.get('/', sittersController.getSitters);
-router.get('/affordable', sittersController.getAffordableSitters);
-router.post('/', sittersController.createSitter);
-router.put('/:id', sittersController.updateSitter);
-router.delete('/:id', sittersController.deleteSitter);
+router.get('/', controller.getSitters);
+router.get('/affordable', controller.getAffordableSitters);
+router.post('/', controller.createSitter);
 
 module.exports = router;
